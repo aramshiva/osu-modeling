@@ -29,4 +29,5 @@ jobs:
           target_commitish: ${{ github.sha }}
           files: main.pdf
           make_latest: true
+          prerelease: true
           fail_on_unmatched_files: true
