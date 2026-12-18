@@ -1,0 +1,38 @@
+% jjjackrabbit
+\begin{figure}
+\centering
+\pgfplotstableread{data/jjjackrabbit.dat}\rabbitdata
+
+\pgfplotstablecreatecol[
+  create col/expr={\thisrow{L}*0.95^(\thisrow{x}-1)}
+]{f}{\rabbitdata}
+
+\pgfplotstablecreatecol[
+  create col/expr={\thisrow{L}*1^(\thisrow{x}-1)}
+]{f1}{\rabbitdata}
+
+\pgfplotstablecreatecol[
+  create col/expr={\thisrow{f1}-\thisrow{f}}
+]{f2}{\rabbitdata}
+
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xlabel={nth play},
+    height=0.7\textwidth,
+    ylabel={performance points},
+    xmin=0, xmax=200,
+    grid=major,
+]
+\addplot[blue, thick, mark=none] table[x=x, y=f] {\rabbitdata};
+\addlegendentry{Weighted}
+
+\addplot[red, thick, mark=none] table[x=x, y=f1] {\rabbitdata};
+\addlegendentry{Unweighted}
+
+\addplot[green!60!black, thick, mark=none] table[x=x, y=f2] {\rabbitdata};
+\addlegendentry{Difference}
+\end{axis}
+\end{tikzpicture}
+\caption{Shows \textit{Subject 3}'s raw score data (unweighted), and comparing it with the weighted data. The unweighted data is much more coarse, but still follows an exponential trend, this shows that the user has natural growth as a player.}
+\end{figure}

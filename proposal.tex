@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{pgfplots} % Required for graphs
+\usepackage{amsmath}
+\usepackage{url}
+\pgfplotsset{compat=1.18}
+\usepackage{pgfplotstable}
+\pgfplotsset{width=10cm,compat=1.9}
+
+\title{IB Analysis and Approaches Standard Level \large Internal Asssessment Proposal}
+
+\author{Aram Shiva}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+\section{Proposal}
+\subsection{Introduction}
+\textit{osu!} is a popular free-to-play rhythm game with more than two million players. The premise of the game is to click, drag, and spin targets (beats) on your screen in time with the music. The game features a very unique scoring system that scores plays in context with your other plays, therefore higher scores indicate higher growth as a player. This works by weighting your scores by how much that score ranks with other scores (approx \(raw score*0.95^{n-1}\), where n is the scores rank). These "raw" scores are calculated based on accuracy (how close do you click to the beat), difficulty (how hard is the map you are playing), and strain (how hard is it to read the map you are playing/how fast does it go). When I was playing and doing research on how to improve as a player, I noticed that this scoring system had a lot of math that I had learned in my IB AA SL math. Therefore, it would be a cool topic for my IA.
+\subsection{Idea}
+My goal for my exploration is to analyze how I as a player grow, including predicting growth, and comparing data with the general population to see if my growth is an outlier. One thing unique about using a game like \textit{osu!} is I pull my own data using a script and use that to analyze it. I can also pull my friends (Calvin and Darren) data to see how I compare as a player, and the general population of players (top 10,000). The reason I want to compare my data is because often at times I think my growth is unnatural and I am a "worse" player, but \textit{osu!} relies on playing thousands of hours practicing to get good, like a real sport and suggests that this growth is natural. Therefore, I wanted to investigate if this is true.
+\subsection{Math}
+Regarding the math I will be using for this Internal Assessment, \textit{osu!} ranks players based on a overall score. This score is the user's weighted scores (as described above) summated. As described as a math equation:
+
+
+\[OverallScore=\sum_{n=1}^{200}p*0.95^{n-1}\]
+
+\begin{figure}
+\pgfplotstableread{data/expired_oatmeal.dat}\rabbitdata
+ \pgfplotstablecreatecol[
+  create col/expr={\thisrow{L}*0.95^(\thisrow{x}-1)}
+]{f}{\rabbitdata}
+    
+\pgfplotstablecreatecol[
+  create col/expr={\thisrow{L}*1^(\thisrow{x}-1)}
+]{f1}{\rabbitdata}
+    
+\begin{tikzpicture}
+\begin{axis}[
+    xlabel={nth play},
+    height=0.7\textwidth,
+    ylabel={performance points},
+    xmin=0, xmax=200,
+    grid=major,
+]
+\addplot[blue, thick, mark=none] table[x=x, y=f] {\rabbitdata};
+\addlegendentry{Weighted}
+
+\addplot[red, thick, mark=none] table[x=x, y=f1] {\rabbitdata};
+\addlegendentry{Unweighted}
+
+\end{axis}
+\end{tikzpicture}
+\caption{Weighted vs Unweighted data for Calvin.}
+\end{figure}
+I am also aiming to use chi-squared testing to test if my data is "normal" compared to my friends. 
+To test against the general population, and to predict my scores I will be using linear regression to generalize data. Then, will be testing the accuracy of my linear regression model versus reality. 
+\section{Bibliography}
+"Performance Points." \textit{osu!}, Dean Herbert, \url{osu.ppy.sh/wiki/en/Performance\_points}. Accessed 12 Nov. 2026.
+\\\\
+"Weightage System." \textit{osu!}, Dean Herbert, \url{osu.ppy.sh/wiki/en/Performance\_points/Weightage\_system.} Accessed 12 Nov. 2026
+\\\\
+Zaiontz, Charles. "Exponential Regression using a Linear Model." \textit{Real Statistics using Excel}, edited by Charles Zaiontz, \url{real-statistics.com/regression/exponential-regression-models/exponential-regression/.} Accessed 12 Nov. 2026
+\end{document}

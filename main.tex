@@ -1,0 +1,169 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\usepackage{amsmath}
+\pgfplotsset{compat=1.18}
+\usepackage{pgfplotstable}
+\usepackage[backend=biber,style=alphabetic,sorting=ynt]{biblatex}
+
+\addbibresource{bibliography.bib}
+
+\title{Modeling \textit{osu!} performance for growth and analysis \\\large Mathematical Exploration\\
+\small{International Baccalaureate Analysis and Approaches Standard Level}}
+\author{Aram Shiva}
+\date{February 2027}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+osu! (stylized as \textit{osu!} throughout this exploration) is a popular free-to-play rhythm game with over two million active players. \textit{osu!} game play consists of runs through different maps (referred to as \textit{beatmaps}). For each beatmap played, the user is assigned a performance-based score value (performance points, pp), based on several game factors.
+
+These performance points summate into a user's performance points. To prevent users from flooding their scores with low/same performance scores and to encourage growth, \textit{osu!} weights the performance points used to calculate a user's overall score, this is called the \textbf{weightage system}. 
+
+\subsection{Aim}
+The aim of this exploration has two parts.
+\begin{itemize}
+    \item The first part explores the weightage system in \textit{osu!} and how I can use
+    \item The second part is comparing my own user data and a couple of friends against top data and the general player base to explore how they compare.
+\end{itemize}
+
+\subsection{Rationale}
+When I started exploring ideas for my exploration, I was very into \textit{osu!}, a very popular rhythm game. In \textit{osu!}, users are ranked against each other on a leaderboard using the user's overall performance points (pp) which is calculated across their top 200 scores.
+
+I often found myself researching the math behind this score and wondering how I could optimize my own data to grow both in skill and in leaderboard. I noticed that a lot of the math used to weight performance scores, and the data analysis needed to grow has a lot of math that \textit{I} learned in my IB standard level math.
+
+I saw this as a great exploration because it's both a great way to use the math I am learning in my class and use this math to improve my skill as a player.
+
+\subsection{Research Question}
+In order to better direct my research, I created a research question that I want to aim to answer at the end of my exploration:
+\\
+\begin{quote}
+How does player performance distribute versus ranked plays, and how good is that model at predicting growth?
+\end{quote}
+\subsection{Subjects}
+For the purpose of this exploration, I wanted to analyze my own data, but also the data of some of my friends who also play \textit{osu!}. The reasoning behind this is because each player has their own playing style/patterns of growth. Each player also plays a different game in \textit{osu!}, which have the same scoring system but different playing. This way I can see how my playing and growth differs from my friends but also hope to use the results of my exploration to provide recommendations on how to grow for both myself and my friends.
+
+\begin{enumerate}
+    \item Subject 1 is myself. It will also be the primary focus of the exploration.
+    \item Subject 2 is friend \#!, who has been playing \textit{osu!} the longest, so they have a lot of data that can be used for comparison/predicting
+    \item Subject 3 is friend \#2, who started playing around the same time (therefor similar growth) but plays a completely different gamemode. This may be interesting to evaluate the differences between these gamemodes.
+\end{enumerate}
+
+\section{Data Collection}
+One significant reason I specifically chose \textit{osu!}, was because of it's extensive Application Programming Interface (API), which allows fetching a vast amount of data for
+\section{Weightage System}
+ \textit{osu!} features a weightage system, whiches purpose is to prevent rapid and repeated gaining of lower pp scores on easy beatmaps by reducing the amount of score that is actually gained based on the player's other top scores.
+\\\\
+The weightage system works by using a summation calculation of your top 200 scores, however as you move down from your \#1 play, each subsequent score's pp is weighted to $0.95^{n-1}$, where $n$ is your ranking compared to your other beatmaps. As shown in Figure 1, the weightage system shows significant exponential decay, to promote growth by disincentiving lower scores relative to your other scores.
+
+\input{figures/graphs/weightage/graph}
+
+\subsection{Functions}
+To see how this works in action, let's look at the functions used to calculate pp:
+
+\subsubsection{Raw performance points}
+First we calculate the user's pp from their top 200 beatmaps, using calculation \(Total_{pp}=\sum_{n=1}^{200}p*0.95^{n-1}\)
+We turn this into function \(f_{raw}\) with a parameter of your set of pp values
+
+\[f_{raw}\left(L\right)=\sum_{n=1}^{\begin{cases} 
+|L| & \text{if } |L| < 200 \\ 
+200 & \text{if } |L| \geq 200 
+\end{cases}}-L_n\cdot0.95^{n-1}\]
+
+This equation may look complex, but in reality it is simply a geometric series with a piecewise function limiting it at top 200 plays.
+
+\subsubsection{Bonus performance points}
+Next, \textit{osu!} also rewards players for playing different beatmaps, awarding a \textit{bonus score} based on how many different beatmaps you have played, up to a limit of 1000 beatmaps (capping at a max of \textbf{413.894 }bonus pp). We see this in function \(f_{bonus}\) taking in the parameter of how many beatmaps you have done:
+
+\[f_{bonus}\left(N\right)=416.6667\left(1-0.995^{\min(N,1000)}\right)\]
+
+\subsubsection{Total performance points}
+Great! Now we can combine these functions, into one function that calculates the user's total overall pp: \(f_{total}\).
+
+\[f_{total}(L,N)=f_{raw}\left(L\right)+f_{bonus}\left(N\right)\]
+
+\[f_{total}(N)=\sum_{n=1}^{\begin{cases} 
+|L| & \text{if } |L| < 200 \\ 
+200 & \text{if } |L| \geq 200 
+\end{cases}}(-L_n\cdot0.95^{n-1})+416.6667\left(1-0.995^{\min(N,1000)}\right)\]
+
+\subsection{Application}
+To test this new weightage system, I created a script to pull a specific user's top 200 scores as a set (\(L_{user}\)) and how many ranked beatmaps they have played (\(N_{user}\)). We can substitute these values into the the weightage system into \(f\).
+
+I decided to test this function by subsituting Subject 1's (my own) data into \(f_{total}\).
+I have 520 ranked maps as of 2026-09-11, however the piecewise function truncates this from 520 down to 200. However, for the bonus function, we do not truncate and input the 520.
+\[f_{total}(N)=\sum_{n=1}^{200}(-L_n\cdot0.95^{n-1})+416.6667\left(1-0.995^{520}\right)\]
+\[f_{total}(N)=\sum_{n=1}^{200}(-L_n\cdot0.95^{n-1})+416.6667\left(1-0.073791\right)\]
+\[f_{total}(N)=\sum_{n=1}^{200}(-L_n\cdot0.95^{n-1})+385.921\]
+Now, entering these values into our calculator to calculate the geometric series gives us:
+\begin{figure}[h]
+\pgfplotstableread{data/cbotel.dat}\CbotData
+
+\pgfplotstablecreatecol[
+  create col/expr={\thisrow{L}*0.95^(\thisrow{x}-1)}
+]{f}{\CbotData}
+
+\pgfplotstablegetrowsof{\CbotData}
+\pgfmathsetmacro{\CbotNrowsf}{\pgfplotsretval}
+\pgfmathtruncatemacro{\CbotNrows}{\CbotNrowsf}
+\pgfmathtruncatemacro{\CbotLimitN}{min(200,\CbotNrows)}
+
+\pgfmathsetmacro{\CbotFraw}{0}
+\pgfplotsforeachungrouped \n in {0,...,\CbotLimitN-1}{%
+  \pgfplotstablegetelem{\n}{f}\of\CbotData%
+  \pgfmathsetmacro{\CbotFraw}{\CbotFraw + \pgfplotsretval}%
+}
+
+\pgfmathsetmacro{\CbotFbonus}{416.6667*(1-0.995^(min(\CbotNrows,1000)))}
+\pgfmathtruncatemacro{\CbotFtotal}{round(\CbotFraw+\CbotFbonus)}
+
+\[
+f_{total}(N)\sim\CbotFtotal
+\]
+\end{figure}
+\input{figures/graphs/weightage/expired_oatmeal}
+\section{Truncation}
+As seen in section 3.1 (Functions), \textit{osu!} truncates its summation to the top 200 plays. This is because past 200, scores would be weighted to a number near 0 (Which was shown in Figure 1). How does overall performance points differ as you lower or increase that truncation limit?
+
+Let us see how the truncation limit behaves with user Subject 2's data from before. Figure 3 shows how the user's overall pp over differing truncation limits (reflected as our x axis).
+\input{figures/graphs/truncation/expired_oatmeal}
+
+How much cutoff loses
+How changing cutoff affects lost pp
+
+\section{Modeling}
+Modeling PP by rank
+Exponential fit
+goodness of fit test
+
+\section{Growth over time}
+Total pp vs number of plays by play date
+Regression model
+Fit on first 80\% of data and predict last 20\%
+Prediction error and residual
+
+\section{Comparison}
+Compare fitted decay rates vs 100 top ctb players
+
+\section{Conclusion}
+\subsection{Research question}
+\subsection{Reflection}
+Critique model + data
+
+\printbibliography
+
+\section{Appendix}
+\subsection{Use of Artificial Intelligence}
+The contents of this exploration are the results of my work. \textit{None} of the writing, math, or figures were written, either partially or fully with the help of Artificial Intelligence models.
+
+Artificial intelligence \textit{was} used in the process of creating my exploration, as a guide, not a replacement for math or writing. Uses include:
+\begin{itemize}
+    \item Guiding through the creation of the exploration
+    \item Fixing issues that could not be solved by hand in the \LaTeX{ } code of this document
+    \item Providing feedback to the exploration.
+\end{itemize}
+
+All research and work described are my own.
+
+\end{document}

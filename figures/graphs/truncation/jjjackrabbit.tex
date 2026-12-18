@@ -1,0 +1,46 @@
+j\pgfplotstableread{data/jjjackrabbit.dat}\cumdata
+
+\pgfplotstablecreatecol[
+  create col/expr={\thisrow{L}*0.95^(\thisrow{x}-1)}
+]{f}{\cumdata}
+
+\pgfplotstablegetrowsof{\cumdata}
+\pgfmathsetmacro{\nrowsfCum}{\pgfplotsretval}
+\pgfmathtruncatemacro{\nrowsCum}{\nrowsfCum}
+
+\pgfmathtruncatemacro{\NvalCumulativeActual}{\nrowsCum}
+
+\pgfmathsetmacro{\bonusCum}{\fbonus{\NvalCumulativeActual}}
+
+\def\cumcoordsCum{}
+\pgfmathsetmacro{\runningCum}{0}
+\pgfplotsforeachungrouped \n in {0,...,\nrowsCum-1}{%
+  \pgfplotstablegetelem{\n}{f}\of\cumdata%
+  \pgfmathsetmacro{\runningCum}{\runningCum+\pgfplotsretval}%
+  \pgfmathtruncatemacro{\xval}{\n+1}%
+  \pgfmathsetmacro{\yval}{\runningCum+\bonusCum}%
+  \edef\cumcoordsCum{\cumcoordsCum (\xval,\yval)}%
+}
+
+\pgfmathsetmacro{\finaltotalCum}{\runningCum+\bonusCum}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xlabel={truncation limit},
+    ylabel={overall performance points},
+    xmin=0, xmax={min(300,\nrowsCum)},
+    grid=major,
+    thin,
+    legend pos=south east,
+]
+\addplot[blue, thick, mark=none] coordinates {\cumcoordsCum};
+\addlegendentry{Overall pp}
+
+\addplot[gray, dashed, thick, opacity=0.6, domain=0:\nrowsCum, samples=2] {\finaltotalCum};
+\addlegendentry{Asymptote (\finaltotalCum)}
+\end{axis}
+\end{tikzpicture}
+\caption{A line chart showing \textit{Subject 3}'s overall pp (y axis) as we change the truncation limit (x axis). The chart follows exponential decay approaching an asymptote (labeled, \finaltotalCum)}
+\end{figure}
