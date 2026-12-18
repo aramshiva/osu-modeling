@@ -2,16 +2,45 @@ name: Build Web
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    container: texlive/texlive:latest
     steps:
-      - uses: actions/checkout@main
-      - name: Compile and Deploy
-        uses: jonhue/pubtex-action@main
+      - uses: actions/checkout@v4
+
+      - name: Build PDF
+        run: latexmk -pdf -interaction=nonstopmode -file-line-error main.tex
+
+      - name: Build HTML
+        run: make4ht -e build.mk4 -j index -d site main.tex "mathjax,svg"
+
+      - name: Add PDF to site
+        run: cp main.pdf site/
+
+      - uses: actions/upload-pages-artifact@v4
         with:
-          deploy_key: ${{ secrets.ACTIONS_DEPLOY_KEY }}
-          files: |
-            main.tex
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
