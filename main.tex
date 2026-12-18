@@ -17,9 +17,9 @@
 \maketitle
 
 \section{Introduction}
-osu! (stylized as \textit{osu!} throughout this exploration) is a popular free-to-play rhythm game with over two million active players. \textit{osu!} game play consists of runs through different maps (referred to as \textit{beatmaps}). For each beatmap played, the user is assigned a performance-based score value (performance points, pp), based on several game factors.
+osu! (stylized as \textit{osu!} throughout this exploration) is a popular free-to-play rhythm game with over two million active players. \textit{osu!} game play consists of runs through different maps (referred to as \textit{beatmaps}). For each beatmap played, the user is assigned a performance-based score value (performance points, based on several game factors.
 
-These performance points summate into a user's performance points. To prevent users from flooding their scores with low/same performance scores and to encourage growth, \textit{osu!} weights the performance points used to calculate a user's overall score, this is called the \textbf{weightage system}. 
+These performance points (\textit{pp}) summate into a user's \textit{pp}. To prevent users from flooding their scores with low/same performance scores and to encourage growth, \textit{osu!} weights the \textit{pp} used to calculate a user's overall score, this is called the \textbf{weightage system}. 
 
 \subsection{Aim}
 The aim of this exploration has two parts.
@@ -53,18 +53,18 @@ For the purpose of this exploration, I wanted to analyze my own data, but also t
 \section{Data Collection}
 One significant reason I specifically chose \textit{osu!}, was because of it's extensive Application Programming Interface (API), which allows fetching a vast amount of data for
 \section{Weightage System}
- \textit{osu!} features a weightage system, whiches purpose is to prevent rapid and repeated gaining of lower pp scores on easy beatmaps by reducing the amount of score that is actually gained based on the player's other top scores.
+ \textit{osu!} features a weightage system, whiches purpose is to prevent rapid and repeated gaining of lower \textit{pp} scores on easy beatmaps by reducing the amount of score that is actually gained based on the player's other top scores.
 \\\\
-The weightage system works by using a summation calculation of your top 200 scores, however as you move down from your \#1 play, each subsequent score's pp is weighted to $0.95^{n-1}$, where $n$ is your ranking compared to your other beatmaps. As shown in Figure 1, the weightage system shows significant exponential decay, to promote growth by disincentiving lower scores relative to your other scores.
+The weightage system works by using a summation calculation of your top 200 scores, however as you move down from your \#1 play, each subsequent score's \textit{pp} is weighted to $0.95^{n-1}$, where $n$ is your ranking compared to your other beatmaps. As shown in Figure 1, the weightage system shows significant exponential decay, to promote growth by disincentiving lower scores relative to your other scores.
 
 \input{figures/graphs/weightage/graph}
 
 \subsection{Functions}
-To see how this works in action, let's look at the functions used to calculate pp:
+To see how this works in action, let's look at the functions used to calculate \textit{pp}:
 
 \subsubsection{Raw performance points}
-First we calculate the user's pp from their top 200 beatmaps, using calculation \(Total_{pp}=\sum_{n=1}^{200}p*0.95^{n-1}\)
-We turn this into function \(f_{raw}\) with a parameter of your set of pp values
+First we calculate the user's \textit{pp} from their top 200 beatmaps, using calculation \(Total_{pp}=\sum_{n=1}^{200}p*0.95^{n-1}\)
+We turn this into function \(f_{raw}\) with a parameter of your set of \textit{pp} values
 
 \[f_{raw}\left(L\right)=\sum_{n=1}^{\begin{cases} 
 |L| & \text{if } |L| < 200 \\ 
@@ -124,35 +124,36 @@ f_{total}(N)\sim\CbotFtotal
 \end{figure}
 \input{figures/graphs/weightage/expired_oatmeal}
 \section{Truncation}
-As seen in section 3.1 (Functions), \textit{osu!} truncates its summation to the top 200 plays. This is because past 200, scores would be weighted to a number near 0 (Which was shown in Figure 1). How does overall performance points differ as you lower or increase that truncation limit?
+As seen in section 3.1 (Functions), \textit{osu!} truncates its summation to the top 200 plays. This is because past 200, scores would be weighted to a number near 0 (Which was shown in Figure 1). How does overall \textit{pp} differ as you lower or increase that truncation limit?
 
-Let us see how the truncation limit behaves with user Subject 2's data from before. Figure 3 shows how the user's overall pp over differing truncation limits (reflected as our x axis).
+Let us see how the truncation limit behaves with user Subject 2's data from before. Figure 3 shows how the user's overall \textit{pp} over differing truncation limits (reflected as our x axis).
 \input{figures/graphs/truncation/expired_oatmeal}
+\subsection{Truncation limits}
+What truncation limits
 
-How much cutoff loses
-How changing cutoff affects lost pp
+\subsubsection{Affected performance points at different limits}
 
 \section{Modeling}
-Modeling PP by rank
-Exponential fit
-goodness of fit test
+\subsection{Modeling performance points by rank}
+\subsection{Exponential Fit}
+\subsection{Goodness of Fit (GOF) test}
 
 \section{Growth over time}
-Total pp vs number of plays by play date
-Regression model
-Fit on first 80\% of data and predict last 20\%
-Prediction error and residual
+\subsection{Correlation with play date}
+\subsection{Regression Model}
+\subsection{Fit on 80\% of data}
+\subsection{Prediction error and residual}
 
 \section{Comparison}
-Compare fitted decay rates vs 100 top ctb players
+\subsection{Against Subjects 2 and 3}
+\subsection{Against top 100 \textit{osu!}catch players}
+\subsection{Against top 100 \textit{osu!} players}
+\subsection{Against random sample}
 
 \section{Conclusion}
 \subsection{Research question}
 \subsection{Reflection}
 Critique model + data
-
-\nocite{*}
-\printbibliography
 
 \section{Appendix}
 \subsection{Use of Artificial Intelligence}
@@ -166,5 +167,10 @@ Artificial intelligence \textit{was} used in the process of creating my explorat
 \end{itemize}
 
 All research and work described are my own.
+
+\nocite{*}
+\section{Bibliography}
+\renewcommand{\section}[2]{}
+\printbibliography
 
 \end{document}
