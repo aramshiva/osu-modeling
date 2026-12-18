@@ -1,4 +1,4 @@
-\pgfplotstableread{data/expired_oatmeal.dat}\cumdata
+j\pgfplotstableread{data/jjjackrabbit.dat}\cumdata
 
 \pgfplotstablecreatecol[
   create col/expr={\thisrow{L}*0.95^(\thisrow{x}-1)}
@@ -10,7 +10,7 @@
 
 \pgfmathtruncatemacro{\NvalCumulativeActual}{\nrowsCum}
 
-\pgfmathsetmacro{\bonusCum}{\fbonus{\NvalCumulativeActual}}
+\pgfmathsetmacro{\bonusCum}{416.6667*(1-0.995^(min(\NvalCumulativeActual,1000)))}
 
 \def\cumcoordsCum{}
 \pgfmathsetmacro{\runningCum}{0}
@@ -24,7 +24,7 @@
 
 \pgfmathsetmacro{\finaltotalCum}{\runningCum+\bonusCum}
 
-\begin{figure}[h]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
@@ -42,5 +42,5 @@
 \addlegendentry{Asymptote (\finaltotalCum)}
 \end{axis}
 \end{tikzpicture}
-\caption{A line chart showing \textit{Subject 2}'s overall pp (y axis) as we change the truncation limit (x axis). The chart follows exponential decay approaching an asymptote (labeled, \finaltotalCum)}
+\caption{A line chart showing \textit{Subject 3}'s overall pp (y axis) as we change the truncation limit (x axis). The chart follows exponential decay approaching an asymptote (labeled, \finaltotalCum)}
 \end{figure}
