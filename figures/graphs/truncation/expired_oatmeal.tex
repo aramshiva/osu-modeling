@@ -1,4 +1,4 @@
-j\pgfplotstableread{data/jjjackrabbit.dat}\cumdata
+j\pgfplotstableread{data/expired_oatmeal.dat}\cumdata
 
 \pgfplotstablecreatecol[
   create col/expr={\thisrow{L}*0.95^(\thisrow{x}-1)}
@@ -42,5 +42,5 @@ j\pgfplotstableread{data/jjjackrabbit.dat}\cumdata
 \addlegendentry{Asymptote (\finaltotalCum)}
 \end{axis}
 \end{tikzpicture}
-\caption{A line chart showing \textit{Subject 3}'s overall pp (y axis) as we change the truncation limit (x axis). The chart follows exponential decay approaching an asymptote (labeled, \finaltotalCum)}
+\caption{A line chart showing \textit{Subject 2}'s overall pp (y axis) as we change the truncation limit (x axis). The chart follows exponential decay approaching an asymptote (labeled, \finaltotalCum)}
 \end{figure}

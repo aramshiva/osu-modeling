@@ -54,7 +54,6 @@ For the purpose of this exploration, I wanted to analyze my own data, but also t
 One significant reason I specifically chose \textit{osu!}, was because of it's extensive Application Programming Interface (API), which allows fetching a vast amount of data for
 \section{Weightage System}
  \textit{osu!} features a weightage system, whiches purpose is to prevent rapid and repeated gaining of lower \textit{pp} scores on easy beatmaps by reducing the amount of score that is actually gained based on the player's other top scores.
-\\\\
 The weightage system works by using a summation calculation of your top 200 scores, however as you move down from your \#1 play, each subsequent score's \textit{pp} is weighted to $0.95^{n-1}$, where $n$ is your ranking compared to your other beatmaps. As shown in Figure 1, the weightage system shows significant exponential decay, to promote growth by disincentiving lower scores relative to your other scores.
 
 \input{figures/graphs/weightage/graph}
@@ -92,7 +91,7 @@ Great! Now we can combine these functions, into one function that calculates the
 To test this new weightage system, I created a script to pull a specific user's top 200 scores as a set (\(L_{user}\)) and how many ranked beatmaps they have played (\(N_{user}\)). We can substitute these values into the the weightage system into \(f\).
 
 I decided to test this function by subsituting Subject 1's (my own) data into \(f_{total}\).
-I have 520 ranked maps as of 2026-09-11, however the piecewise function truncates this from 520 down to 200. However, for the bonus function, we do not truncate and input the 520.
+I have 520 ranked maps as of 2026-12-18, however the piecewise function truncates this from 520 down to 200. However, for the bonus function, we do not truncate and input the 520.
 \[f_{total}(N)=\sum_{n=1}^{200}(-L_n\cdot0.95^{n-1})+416.6667\left(1-0.995^{520}\right)\]
 \[f_{total}(N)=\sum_{n=1}^{200}(-L_n\cdot0.95^{n-1})+416.6667\left(1-0.073791\right)\]
 \[f_{total}(N)=\sum_{n=1}^{200}(-L_n\cdot0.95^{n-1})+385.921\]
